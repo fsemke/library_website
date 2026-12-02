@@ -13,6 +13,13 @@
                 <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Join the AuraLib digital library</p>
             </div>
 
+            {% if error %}
+            <div class="mb-6 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm font-medium flex items-center gap-2">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
             <form method="post" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
