@@ -85,25 +85,51 @@
 
             <!-- Borrow / Return Action -->
             <div class="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-3">
-                {% if book.borrowed_from == None %}
-                    <form action="{{ url_for('library.book_detail', book_id=book.id) }}" method="post">
-                        <button type="submit" class="px-6 py-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-semibold text-sm transition-all shadow-md shadow-sky-600/20 active:scale-95 inline-flex items-center gap-2">
+                {% if current_user.admin %}
+                    <!-- Admin Borrow / Reassign Form -->
+                    <form action="{{ url_for('library.book_detail', book_id=book.id) }}" method="post" class="flex flex-wrap items-center gap-2.5 w-full">
+                        <select name="target_user_id" class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 flex-1 sm:flex-none">
+                            {% for u in users %}
+                                <option value="{{ u.id }}" {% if book.borrowed_from == u.id %}selected{% elif not book.borrowed_from and u.id == current_user.id %}selected{% endif %}>
+                                    {{ u.firstname }} {{ u.lastname }} (@{{ u.username }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-semibold text-sm transition-all shadow-md shadow-sky-600/20 active:scale-95 inline-flex items-center gap-2">
                             <i class="fa-solid fa-book-bookmark"></i>
-                            <span>Borrow this Book</span>
+                            <span>{% if book.borrowed_from %}Update Borrower{% else %}Borrow Book{% endif %}</span>
                         </button>
                     </form>
-                {% elif book.borrowed_from == current_user.id %}
-                    <form action="{{ url_for('library.return_book', book_id=book.id) }}" method="post">
-                        <button type="submit" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm transition-all shadow-md shadow-emerald-600/20 active:scale-95 inline-flex items-center gap-2">
+                    {% if book.borrowed_from != None %}
+                    <form action="{{ url_for('library.return_book', book_id=book.id) }}" method="post" class="mt-2">
+                        <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm transition-all shadow-md active:scale-95 inline-flex items-center gap-2">
                             <i class="fa-solid fa-rotate-left"></i>
                             <span>Return Book</span>
                         </button>
                     </form>
+                    {% endif %}
                 {% else %}
-                    <button disabled class="px-6 py-3 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-xl font-semibold text-sm cursor-not-allowed inline-flex items-center gap-2">
-                        <i class="fa-solid fa-ban"></i>
-                        <span>Currently Unavailable</span>
-                    </button>
+                    <!-- Non-Admin Standard Actions -->
+                    {% if book.borrowed_from == None %}
+                        <form action="{{ url_for('library.book_detail', book_id=book.id) }}" method="post">
+                            <button type="submit" class="px-6 py-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-semibold text-sm transition-all shadow-md shadow-sky-600/20 active:scale-95 inline-flex items-center gap-2">
+                                <i class="fa-solid fa-book-bookmark"></i>
+                                <span>Borrow this Book</span>
+                            </button>
+                        </form>
+                    {% elif book.borrowed_from == current_user.id %}
+                        <form action="{{ url_for('library.return_book', book_id=book.id) }}" method="post">
+                            <button type="submit" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm transition-all shadow-md shadow-emerald-600/20 active:scale-95 inline-flex items-center gap-2">
+                                <i class="fa-solid fa-rotate-left"></i>
+                               <span>Return Book</span>
+                            </button>
+                        </form>
+                    {% else %}
+                        <button disabled class="px-6 py-3 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-xl font-semibold text-sm cursor-not-allowed inline-flex items-center gap-2">
+                            <i class="fa-solid fa-ban"></i>
+                            <span>Currently Unavailable</span>
+                        </button>
+                    {% endif %}
                 {% endif %}
             </div>
         </div>
@@ -166,7 +192,7 @@
                 <span>Borrowing History</span>
             </h2>
 
-            <div class="overflow-x-auto">
+            <div class="max-h-64 overflow-y-auto pr-2">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">

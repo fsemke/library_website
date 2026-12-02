@@ -120,9 +120,15 @@ def editBook(book_id):
 @login_required
 def book_detail(book_id):
     if request.method == 'POST':
-        user = User.query.get(current_user.id)
-
         book = Book.query.get_or_404(book_id)
+        
+        # Check if admin selected a specific user from the dropdown
+        target_user_id = request.form.get('target_user_id')
+        if current_user.admin and target_user_id:
+            user = User.query.get_or_404(int(target_user_id))
+        else:
+            user = User.query.get(current_user.id)
+
         book.borrowed_from = user.id
         book.borrowed_date = datetime.now()
 
@@ -132,12 +138,13 @@ def book_detail(book_id):
             user_id=user.id,
             book_id=book.id
             )
-
+        
         db.session.add(new_history)
         db.session.commit()
         return redirect(url_for('library.book_detail', book_id=book.id))
 
     book = Book.query.get_or_404(book_id)
+    users = User.query.order_by(User.firstname.asc()).all()
     history = db.session.query(History)\
         .join(User, History.user_id == User.id)\
         .filter(History.book_id == book.id)\
@@ -145,8 +152,8 @@ def book_detail(book_id):
             History.date.desc(),
             History.id.desc()
         )\
-        .limit(15)
-    return render_template('book_detail.html', book=book, history=history, loggedIn=True)
+        .all()
+    return render_template('book_detail.html', book=book, users=users, history=history, loggedIn=True)
 
 @library_bp.route('/book/<int:book_id>/note', methods=['POST'])
 @login_required
