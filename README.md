@@ -71,10 +71,12 @@ This page displays all the books currently borrowed by a specific user.
 This project is entirely coded using Flask, along with some JavaScript. The backend relies on an SQLite3 database, structured with three interconnected tables to manage users, books, and borrowing history. SQLAlchemy is used to connect Flask with the database, providing an ORM (Object Relational Mapping) layer for efficient data management.
 
 # .env
-The .env file needs two variables:
-- DATABASE_URI for example: 'sqlite:///db.db'
-- SECRET_KEY
-- REGISTERCODE
+Example env file:
+```
+DATABASE_URI=sqlite:///db.db
+SECRET_KEY=secret
+REGISTERCODE=register
+```
 
 # To start the website in dev mode
 ``python3 app.py``
@@ -84,4 +86,4 @@ The .env file needs two variables:
 ``docker build -t fsemke/library:v1.0.0 .``
 
 ## Run docker
-``docker run --name library -p 5000:5000 -v ./instance:/app/src/instance -v ./uploads:/app/src/static/uploads -d fsemke/library:v1.0.0``
+``docker run --name library -p 5000:5000 -v ./instance:/app/src/instance -v ./uploads:/app/src/static/uploads --env-file ./code/src/.env -d fsemke/library:v1.0.0``
